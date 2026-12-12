@@ -1,0 +1,9 @@
+{
+  "name": "portfolio-evolutif-algo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "dev": "npx --yes serve -l 5173 ."
+  }
+}
