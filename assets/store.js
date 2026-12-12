@@ -129,7 +129,10 @@ function supabaseStore(client) {
 
 export async function createStore(config) {
   if (config?.supabaseUrl && config?.supabaseAnonKey && window.supabase?.createClient) {
-    const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+    const client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+      // Verrou simplifié : évite les blocages du verrou inter-onglets (navigator.locks) sur certains navigateurs.
+      auth: { persistSession: true, autoRefreshToken: true, storageKey: 'study-algo-auth', lock: async (_name, _timeout, fn) => fn() },
+    });
     return supabaseStore(client);
   }
   return localStore();

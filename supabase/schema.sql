@@ -38,13 +38,42 @@ create policy "lecture publique lessons"  on public.lessons  for select to anon,
 create policy "lecture publique bilan"    on public.bilan    for select to anon, authenticated using (true);
 create policy "lecture publique settings" on public.settings for select to anon, authenticated using (true);
 
--- Écriture : uniquement l'utilisateur connecté (les inscriptions publiques doivent être désactivées)
-create policy "edition lessons insert"  on public.lessons  for insert to authenticated with check (true);
-create policy "edition lessons update"  on public.lessons  for update to authenticated using (true) with check (true);
-create policy "edition bilan insert"    on public.bilan    for insert to authenticated with check (true);
-create policy "edition bilan update"    on public.bilan    for update to authenticated using (true) with check (true);
-create policy "edition settings insert" on public.settings for insert to authenticated with check (true);
-create policy "edition settings update" on public.settings for update to authenticated using (true) with check (true);
+-- Écriture : uniquement les comptes listés dans private.editors (schéma non exposé par l'API)
+create schema if not exists private;
+revoke all on schema private from public, anon;
+create table if not exists private.editors (
+  email text primary key
+);
+alter table private.editors enable row level security;
+
+create or replace function private.is_editor()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from auth.users u
+    join private.editors e on lower(e.email) = lower(u.email)
+    where u.id = (select auth.uid())
+  );
+$$;
+revoke all on function private.is_editor() from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.is_editor() to authenticated;
+
+create policy "edition lessons insert"  on public.lessons  for insert to authenticated with check ((select private.is_editor()));
+create policy "edition lessons update"  on public.lessons  for update to authenticated using ((select private.is_editor())) with check ((select private.is_editor()));
+create policy "edition bilan insert"    on public.bilan    for insert to authenticated with check ((select private.is_editor()));
+create policy "edition bilan update"    on public.bilan    for update to authenticated using ((select private.is_editor())) with check ((select private.is_editor()));
+create policy "edition settings insert" on public.settings for insert to authenticated with check ((select private.is_editor()));
+create policy "edition settings update" on public.settings for update to authenticated using ((select private.is_editor())) with check ((select private.is_editor()));
+
+-- Accès Data API (lecture pour tous, écriture filtrée par RLS)
+grant select on public.lessons, public.bilan, public.settings to anon, authenticated;
+grant insert, update on public.lessons, public.bilan, public.settings to authenticated;
 
 -- Données initiales : 8 leçons pré-créées, Leçon 1 rédigée
 insert into public.lessons (num) select generate_series(1, 8) on conflict do nothing;
