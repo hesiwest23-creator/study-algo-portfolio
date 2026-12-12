@@ -262,7 +262,7 @@ function curvesCard() {
     }
     const [lx, ly] = pts[pts.length - 1].split(',').map(Number);
     return `<path class="curve ${c.cls}" style="--d:${i * 0.18}s" pathLength="1" d="M${pts.join('L')}"/>
-      <text class="clabel ${c.cls}" style="--d:${0.6 + i * 0.18}s" x="${Math.min(lx + 6, 300)}" y="${c.cls === 'c1' ? ly + 15 : Math.max(ly - 6, 14)}" text-anchor="${lx > 250 ? 'end' : 'start'}">${c.label}</text>`;
+      <text class="clabel ${c.cls}" style="--d:${0.6 + i * 0.18}s" x="${Math.min(lx + 6, 300)}" y="${c.cls === 'c1' ? ly + 16 : Math.max(ly - 6, 14)}" text-anchor="${lx > 250 ? 'end' : 'start'}">${c.label}</text>`;
   }).join('');
   return `
     <figure class="curves-card" aria-label="Illustration : croissance des complexités O(1), O(log n), O(n), O(n log n) et O(n²)">
@@ -271,7 +271,7 @@ function curvesCard() {
         <g class="grid-lines">${[0, 1, 2, 3].map((k) => `<line x1="${X0}" x2="${X1}" y1="${Y1 + k * 54.7}" y2="${Y1 + k * 54.7}"/>`).join('')}</g>
         <line class="axis" x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}"/>
         <line class="axis" x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y1 - 6}"/>
-        <text class="alabel" x="${X1}" y="${Y0 + 16}" text-anchor="end">n</text>
+        <text class="alabel" x="${X1 + 8}" y="${Y0 + 4}" text-anchor="start">n</text>
         <text class="alabel" x="${X0 - 8}" y="${Y1}" text-anchor="end">coût</text>
         ${paths}
       </svg>
@@ -293,7 +293,8 @@ function startRotator() {
       el.textContent = ROT_WORDS[i];
       el.classList.remove('out');
       el.classList.add('in');
-      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('in')));
+      void el.offsetWidth; // force le style de départ avant la transition
+      el.classList.remove('in');
     }, 320);
   }, 2600);
 }
@@ -309,7 +310,7 @@ function pageHome() {
   return `
   <section class="hero reveal">
     <div>
-      <div class="eyebrow">Auteur du portfolio : ${esc(state.settings.author)} · UE Algorithmique et Complexité</div>
+      <div class="eyebrow">Auteur du portfolio · ${esc(state.settings.author)}</div>
       <h1>Apprendre à <span class="rotator" aria-hidden="true"><span class="rot-sizer">optimiser</span><span class="rot-word">mesurer</span></span><span class="sr-only">mesurer, comparer, optimiser et prouver</span><br>un algorithme.</h1>
       <div class="lead">${rich(state.settings.intro)}</div>
       <div class="hero-actions">
