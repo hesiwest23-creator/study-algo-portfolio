@@ -4,7 +4,7 @@ import { LESSON1 } from './seed.js';
 
 const LS_KEY = 'portfolio-algo:v1';
 export const DEFAULT_SETTINGS = {
-  author: 'Étudiant·e',
+  author: 'Koffi Bakpa Moise',
   intro: 'Ce portfolio retrace, semaine après semaine, ce que j’apprends dans l’UE **Algorithmique et Complexité** : notations asymptotiques, complexité temporelle et spatiale, preuves et paradigmes algorithmiques — et comment je les relie à mes propres projets.',
 };
 
@@ -32,7 +32,7 @@ function localStore() {
     async load() {
       const d = lsRead();
       return d?.lessons
-        ? { lessons: normalize(d.lessons), bilan: { ...emptyBilan(), ...d.bilan }, settings: { ...DEFAULT_SETTINGS, ...d.settings } }
+        ? { lessons: normalize(d.lessons), bilan: { ...emptyBilan(), ...d.bilan }, settings: { ...DEFAULT_SETTINGS, ...d.settings, ...(d.settings?.author === 'Étudiant·e' ? { author: DEFAULT_SETTINGS.author } : {}) } }
         : initial();
     },
     async saveLesson(lesson) {

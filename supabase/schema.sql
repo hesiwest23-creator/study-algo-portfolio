@@ -79,4 +79,4 @@ Leçon retenue : le bon algorithme compte plus que la puissance de la machine d�
 - Écrire, pour chaque algorithme vu, son pire cas et son cas moyen dans un tableau récapitulatif.
 - Mesurer expérimentalement (petit script Python) pour confronter la théorie à la pratique.', updated_at = now() where num = 1;
 insert into public.bilan (id) values (1) on conflict do nothing;
-insert into public.settings (id, author, intro) values (1, '', '') on conflict do nothing;
+insert into public.settings (id, author, intro) values (1, 'Koffi Bakpa Moise', '') on conflict do nothing;

@@ -309,7 +309,7 @@ function pageHome() {
   return `
   <section class="hero reveal">
     <div>
-      <div class="eyebrow">Portfolio de ${esc(state.settings.author)} · UE Algorithmique et Complexité</div>
+      <div class="eyebrow">Auteur du portfolio : ${esc(state.settings.author)} · UE Algorithmique et Complexité</div>
       <h1>Apprendre à <span class="rotator" aria-hidden="true"><span class="rot-sizer">optimiser</span><span class="rot-word">mesurer</span></span><span class="sr-only">mesurer, comparer, optimiser et prouver</span><br>un algorithme.</h1>
       <div class="lead">${rich(state.settings.intro)}</div>
       <div class="hero-actions">
