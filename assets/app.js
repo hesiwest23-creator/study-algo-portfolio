@@ -539,8 +539,7 @@ function setLock(v) { try { localStorage.setItem(LOCK_KEY, JSON.stringify(v)); }
 
 function pageLogin() {
   if (state.editor) { location.hash = '#/'; return ''; }
-  const local = state.store.mode === 'local';
-  const askEmail = !local && !window.PORTFOLIO_CONFIG?.editorEmail;
+  const askEmail = state.store.mode !== 'local' && !window.PORTFOLIO_CONFIG?.editorEmail;
   return `
   <section class="login reveal">
     <div class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
@@ -559,7 +558,6 @@ function pageLogin() {
       </div>
       <p class="error" id="login-error" role="alert"></p>
       <button class="btn primary" type="submit">Déverrouiller</button>
-      ${local ? '<p class="help-note">Mode local : le code est défini dans <code>config.js</code>.</p>' : ''}
     </form>
   </section>`;
 }
@@ -750,11 +748,6 @@ async function reload() {
 
 (async function init() {
   state.store = await createStore(window.PORTFOLIO_CONFIG);
-  if (state.store.mode === 'local') {
-    const banner = $('#mode-banner');
-    banner.hidden = false;
-    banner.textContent = 'Mode local : le contenu est enregistré dans ce navigateur uniquement. Renseigne config.js pour publier en ligne avec Supabase.';
-  }
   let first = true;
   state.store.onAuth((isEditor) => {
     const changed = state.editor !== isEditor;
